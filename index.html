@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mavis Huang's engineering case study on rules-based eligibility, OpenJev screening, and LLM-assisted job matching.">
+<title>Job Matching Agent | Mavis Huang</title>
+<style>
+:root{color-scheme:light;--ink:#102423;--soft:#36504e;--green:#006759;--paper:#f5f9f8;--line:#c9dbd6;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+main,.mast{width:min(66rem,calc(100% - 3rem));margin-inline:auto}
+header{border-bottom:1px solid var(--line)}.mast{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.2rem}.name{font-weight:760}.label,.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.83rem;font-weight:750;color:var(--green)}
+.hero{padding:clamp(3rem,8vw,6.5rem) 0 3rem;max-width:52rem}h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;letter-spacing:-.045em}h1{font-size:clamp(3rem,8vw,6.2rem);margin:.55rem 0 1.2rem}h2{font-size:clamp(2rem,4vw,3rem);margin:.5rem 0 1rem}h3{font-size:1.13rem;line-height:1.27;margin-bottom:.45rem}
+.lede{font-size:clamp(1.13rem,2vw,1.4rem);color:var(--soft);max-width:42rem}.stack{margin-top:1.5rem;color:var(--green);font-weight:650;font-size:.95rem}
+section{margin-bottom:3.4rem}.flow{list-style:none;padding:0;margin:1.35rem 0 0;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;border:1px solid var(--line);border-radius:1rem;background:var(--white)}.flow li{padding:1.3rem}.flow li+li{border-left:1px solid var(--line)}.flow p{color:var(--soft)}.flow .label{display:block;font-size:.76rem;margin-bottom:.6rem}.flow li:nth-child(3){background:#e7f5f1}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2rem;color:var(--soft);font-size:.95rem}
+footer a{color:var(--green)}
+@media(max-width:54rem){.flow{grid-template-columns:1fr 1fr}.flow li:nth-child(3){border-left:0}.flow li:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:34rem){main,.mast{width:calc(100% - 2rem)}.flow{grid-template-columns:1fr}.flow li+li{border-left:0;border-top:1px solid var(--line)}.mast .label{letter-spacing:.07em}.hero{padding-bottom:2.25rem}section{margin-bottom:2.6rem}}
+.samples>p:not(.eyebrow){color:var(--soft);margin-bottom:1.3rem}.sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.sample{border:1px solid var(--line);border-radius:1rem;background:var(--white);padding:clamp(1rem,3vw,1.6rem)}.sample .label{display:block;margin-bottom:.55rem}.sample h3{font-size:1.3rem}.sample .meta{color:var(--soft);margin-bottom:1rem}.sample dl{margin:0}.sample dt{font-weight:700;margin-top:.7rem}.sample dd{margin:0;color:var(--soft)}.sample output{display:inline-block;background:#e7f5f1;color:#004a40;padding:.14rem .55rem;border-radius:.35rem;font-weight:760;margin-bottom:.2rem}@media(max-width:44rem){.sample-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="mast"><span class="name">Mavis Huang</span><span class="label">Engineering case study</span></div></header>
+<main>
+<div class="hero">
+<p class="eyebrow">Personal project</p>
+<h1>Job Matching Agent</h1>
+<p class="lede">I built a tool that turns Greenhouse job listings into a shortlist of engineering roles. It checks eligibility, uses OpenJev to screen for role fit, then uses OpenAI to explain how the remaining jobs match my profile.</p>
+<p class="stack">Python / MongoDB / Greenhouse API / OpenJev / OpenAI / Streamlit</p>
+</div>
+<section aria-labelledby="pipeline">
+<p class="eyebrow">The pipeline</p>
+<h2 id="pipeline">From posting to shortlist</h2>
+<ol class="flow">
+<li><span class="label">Collect</span><h3>Normalize listings</h3><p>Fetch Greenhouse listings, map them to a common schema, and store them in MongoDB.</p></li>
+<li><span class="label">Check eligibility</span><h3>Apply explicit rules</h3><p>Filter by location and employment type. Listings that fail an eligibility rule stop here.</p></li>
+<li><span class="label">Screen with OpenJev</span><h3>Catch clear role mismatches</h3><p>OpenJev screens for clear mismatches between the job duties and the target roles. Uncertain results or service errors don’t disqualify a listing.</p></li>
+<li><span class="label">Assess fit</span><h3>Review a recommendation</h3><p>OpenAI compares the remaining jobs with my profile and returns a recommendation, matched skills, and potential gaps. I review the shortlist in Streamlit.</p></li>
+</ol>
+</section>
+<section class="samples" aria-labelledby="examples">
+<p class="eyebrow">Illustrative examples</p>
+<h2 id="examples">Two listings, two outcomes</h2>
+<p>Both listings are fictional. The decisions and score illustrate the workflow, not actual model output.</p>
+<div class="sample-grid">
+<article class="sample">
+<span class="label">OpenJev · Screened out</span>
+<h3>Technical Program Manager</h3>
+<p class="meta">Full-time · U.S. remote</p>
+<dl>
+<dt>Eligibility</dt><dd>Passes the location and employment rules.</dd>
+<dt>Role fit</dt><dd>The role focuses on coordinating delivery and tracking milestones, with no hands-on software development responsibilities.</dd>
+<dt>Outcome</dt><dd>OpenJev flags low role fit. The listing stops before OpenAI matching.</dd>
+</dl>
+</article>
+<article class="sample">
+<span class="label">OpenAI · Detailed match</span>
+<h3>Backend Engineer</h3>
+<p class="meta">Full-time · Austin, TX</p>
+<dl>
+<dt>Eligibility and screening</dt><dd>Passes the eligibility rules and proceeds past OpenJev.</dd>
+<dt>Illustrative match score</dt><dd><output>84 / 100</output></dd>
+<dt>Why it matches</dt><dd>The role calls for Python, REST API design, and AWS, which align with the example candidate’s profile.</dd>
+<dt>What to verify</dt><dd>The posting also asks for production Kubernetes experience. The profile doesn’t establish it, so it’s flagged as a gap.</dd>
+</dl>
+</article>
+</div>
+</section>
+<footer>Mavis Huang · Job Matching Agent · <a href="https://www.linkedin.com/in/mavis-huang-7328b352/">LinkedIn</a></footer>
+</main>
+</body>
+</html>
