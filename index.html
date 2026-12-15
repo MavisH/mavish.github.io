@@ -5,69 +5,179 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mavis Huang's engineering case study on rules-based eligibility, OpenJev screening, and LLM-assisted job matching.">
 <title>Job Matching Agent | Mavis Huang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#102423;--soft:#36504e;--green:#006759;--paper:#f5f9f8;--line:#c9dbd6;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
-main,.mast{width:min(66rem,calc(100% - 3rem));margin-inline:auto}
-header{border-bottom:1px solid var(--line)}.mast{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.2rem}.name{font-weight:760}.label,.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.83rem;font-weight:750;color:var(--green)}
-.hero{padding:clamp(3rem,8vw,6.5rem) 0 3rem;max-width:52rem}h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;letter-spacing:-.045em}h1{font-size:clamp(3rem,8vw,6.2rem);margin:.55rem 0 1.2rem}h2{font-size:clamp(2rem,4vw,3rem);margin:.5rem 0 1rem}h3{font-size:1.13rem;line-height:1.27;margin-bottom:.45rem}
-.lede{font-size:clamp(1.13rem,2vw,1.4rem);color:var(--soft);max-width:42rem}.stack{margin-top:1.5rem;color:var(--green);font-weight:650;font-size:.95rem}
-section{margin-bottom:3.4rem}.flow{list-style:none;padding:0;margin:1.35rem 0 0;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;border:1px solid var(--line);border-radius:1rem;background:var(--white)}.flow li{padding:1.3rem}.flow li+li{border-left:1px solid var(--line)}.flow p{color:var(--soft)}.flow .label{display:block;font-size:.76rem;margin-bottom:.6rem}.flow li:nth-child(3){background:#e7f5f1}
-footer{border-top:1px solid var(--line);padding:1.5rem 0 2rem;color:var(--soft);font-size:.95rem}
-footer a{color:var(--green)}
-@media(max-width:54rem){.flow{grid-template-columns:1fr 1fr}.flow li:nth-child(3){border-left:0}.flow li:nth-child(n+3){border-top:1px solid var(--line)}}
-@media(max-width:34rem){main,.mast{width:calc(100% - 2rem)}.flow{grid-template-columns:1fr}.flow li+li{border-left:0;border-top:1px solid var(--line)}.mast .label{letter-spacing:.07em}.hero{padding-bottom:2.25rem}section{margin-bottom:2.6rem}}
-.samples>p:not(.eyebrow){color:var(--soft);margin-bottom:1.3rem}.sample-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.sample{border:1px solid var(--line);border-radius:1rem;background:var(--white);padding:clamp(1rem,3vw,1.6rem)}.sample .label{display:block;margin-bottom:.55rem}.sample h3{font-size:1.3rem}.sample .meta{color:var(--soft);margin-bottom:1rem}.sample dl{margin:0}.sample dt{font-weight:700;margin-top:.7rem}.sample dd{margin:0;color:var(--soft)}.sample output{display:inline-block;background:#e7f5f1;color:#004a40;padding:.14rem .55rem;border-radius:.35rem;font-weight:760;margin-bottom:.2rem}@media(max-width:44rem){.sample-grid{grid-template-columns:1fr}}
+:root{
+  color-scheme:light;
+  --paper:#edf0f2;
+  --ink:#17202e;
+  --muted:#4f5b6b;
+  --line:#c5cdd6;
+  --bar:#dce3ec;
+  --keep:#f3d34a;
+  --stop:#a8324a;
+  --link:#24489c;
+  --wrap:min(68rem,calc(100% - 3rem));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 "Schibsted Grotesk",system-ui,sans-serif;font-feature-settings:"ss01"}
+h1,h2,h3,p,dl,dd,ol{margin:0}
+a{color:var(--link);text-underline-offset:.18em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:2px}
+
+.mast,main,footer{width:var(--wrap);margin-inline:auto}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.4rem 0;border-bottom:1px solid var(--line)}
+.mast strong{font-weight:700}
+
+/* Hero */
+.hero{padding:clamp(3.5rem,9vw,7rem) 0 clamp(3rem,6vw,4.5rem);display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:2rem 4rem;align-items:end}
+.hero h1{grid-column:1/-1;font-weight:850;font-size:clamp(3.2rem,10.5vw,8.4rem);line-height:.88;letter-spacing:-.055em}
+.hero h1 span{display:block;margin-left:clamp(1.5rem,9vw,8rem)}
+.hero h1 span+span{margin-left:clamp(3rem,18vw,16rem)}
+.lede{font-size:clamp(1.15rem,1.9vw,1.38rem);line-height:1.5;max-width:36em;text-wrap:pretty}
+.stack{list-style:none;padding:0 0 0 1rem;border-left:3px solid var(--ink);color:var(--muted);font-size:.95rem;line-height:1.7}
+.stack li:first-child{color:var(--ink);font-weight:650}
+
+section{padding:clamp(2.75rem,6vw,4.5rem) 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:780;line-height:1.05;letter-spacing:-.035em}
+.intro{color:var(--muted);max-width:38em;margin-top:.8rem}
+
+/* Funnel: the signature element. Each stage is narrower than the last. */
+.funnel{list-style:none;padding:0;margin-top:2.2rem;display:grid;gap:.5rem;counter-reset:stage}
+.funnel li{--i:0;counter-increment:stage;margin-left:calc(var(--i) * clamp(1rem,7vw,6.5rem));background:var(--bar);padding:1.15rem 1.4rem 1.25rem;display:grid;grid-template-columns:2.2rem 15rem minmax(0,1fr);gap:.2rem 1.25rem;align-items:baseline;transform-origin:left center}
+.funnel li::before{content:counter(stage);font-weight:800;font-size:1.5rem;line-height:1;color:var(--muted)}
+.funnel h3{font-size:1.15rem;font-weight:720;line-height:1.3}
+.funnel h3 small{display:block;font-size:.88rem;font-weight:500;color:var(--muted)}
+.funnel p{color:var(--muted);max-width:34em}
+.funnel li:nth-child(2){--i:1}
+.funnel li:nth-child(3){--i:2;background:#f8e6a0}
+.funnel li:nth-child(4){--i:3;background:var(--keep)}
+.funnel li:nth-child(3)::before,.funnel li:nth-child(3) p,.funnel li:nth-child(3) small,.funnel li:nth-child(4)::before,.funnel li:nth-child(4) p,.funnel li:nth-child(4) small{color:var(--ink)}
+.funnel-end{margin:.9rem 0 0 calc(3 * clamp(1rem,7vw,6.5rem));font-weight:700}
+
+/* Design decision: heading left, argument right */
+.decision{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1.5rem 4rem}
+.decision p{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6;max-width:34em}
+
+/* Examples */
+.examples-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,4vw,3.5rem);margin-top:2.4rem}
+.listing{border-top:3px solid var(--ink);padding-top:1.1rem}
+.listing h3{font-size:1.5rem;font-weight:760;letter-spacing:-.02em;line-height:1.2}
+.listing .meta{color:var(--muted);margin-top:.15rem}
+
+.route{list-style:none;padding:0;margin:1.2rem 0 1.4rem;display:grid;grid-template-columns:repeat(4,1fr);font-size:.82rem;color:var(--muted)}
+.route li{position:relative;padding-top:1.35rem}
+.route li::before{content:"";position:absolute;top:0;left:0;width:.85rem;height:.85rem;border-radius:50%;border:2px solid var(--ink);background:var(--ink)}
+.route li::after{content:"";position:absolute;top:calc(.425rem - 1px);left:.85rem;right:0;height:2px;background:var(--ink)}
+.route li:last-child::after{display:none}
+.route .stopped{color:var(--stop);font-weight:700}
+.route .stopped::before{background:var(--stop);border-color:var(--stop)}
+.route .stopped::after,.route .unreached::after{background:var(--line)}
+.route .unreached::before{background:transparent;border-color:var(--line)}
+.route .reached-end{color:var(--ink);font-weight:700}
+.route .reached-end::before{background:var(--keep)}
+
+.listing dl{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.75rem 1rem}
+.listing dt{font-weight:650}
+.listing dd{color:var(--muted)}
+.score{display:inline-block;background:var(--keep);color:var(--ink);font-weight:800;font-size:1.25rem;padding:0 .4rem;line-height:1.4}
+.verdict{color:var(--stop);font-weight:700}
+.listing details{margin-top:1.3rem;border-top:1px solid var(--line);padding-top:.8rem}
+.listing summary{cursor:pointer;font-weight:650;color:var(--link)}
+.listing details p{margin-top:.5rem;color:var(--muted)}
+
+footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.6rem 0 2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+
+@media (prefers-reduced-motion:no-preference){
+  .funnel li{animation:grow .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 110ms + 150ms)}
+  @keyframes grow{from{transform:scaleX(.35);opacity:0}to{transform:none;opacity:1}}
+}
+
+@media (max-width:60rem){
+  .funnel li{grid-template-columns:2.2rem minmax(0,1fr)}
+  .funnel p{grid-column:2}
+}
+@media (max-width:48rem){
+  .hero{grid-template-columns:1fr}
+  .decision,.examples-grid{grid-template-columns:1fr}
+}
+@media (max-width:34rem){
+  :root{--wrap:calc(100% - 2rem)}
+  .hero h1 span,.hero h1 span+span{margin-left:0}
+  .funnel li{margin-left:calc(var(--i) * .75rem);padding:1rem 1rem 1.1rem;grid-template-columns:1.6rem minmax(0,1fr);gap:.2rem .6rem}
+  .funnel-end{margin-left:2.25rem}
+  .listing dl{grid-template-columns:1fr;gap:.1rem}
+  .listing dd{margin-bottom:.6rem}
+  .route{font-size:.75rem;line-height:1.25}
+  .route li{padding-right:.4rem}
+  .stack{display:flex;flex-wrap:wrap;gap:0 1rem}
+}
 </style>
 </head>
 <body>
-<header><div class="mast"><span class="name">Mavis Huang</span><span class="label">Engineering case study</span></div></header>
+<header class="mast"><strong>Mavis Huang</strong><span>Engineering case study</span></header>
 <main>
 <div class="hero">
-<p class="eyebrow">Personal project</p>
-<h1>Job Matching Agent</h1>
+<h1>Job<span>Matching</span><span>Agent</span></h1>
 <p class="lede">I built a tool that turns Greenhouse job listings into a shortlist of engineering roles. It checks eligibility, uses OpenJev to screen for role fit, then uses OpenAI to explain how the remaining jobs match my profile.</p>
-<p class="stack">Python / MongoDB / Greenhouse API / OpenJev / OpenAI / Streamlit</p>
+<ul class="stack" aria-label="Tech stack">
+<li>Python</li><li>MongoDB</li><li>Greenhouse API</li><li>OpenJev</li><li>OpenAI</li><li>Streamlit</li>
+</ul>
 </div>
+
 <section aria-labelledby="pipeline">
-<p class="eyebrow">The pipeline</p>
 <h2 id="pipeline">From posting to shortlist</h2>
-<ol class="flow">
-<li><span class="label">Collect</span><h3>Normalize listings</h3><p>Fetch Greenhouse listings, map them to a common schema, and store them in MongoDB.</p></li>
-<li><span class="label">Check eligibility</span><h3>Apply explicit rules</h3><p>Filter by location and employment type. Listings that fail an eligibility rule stop here.</p></li>
-<li><span class="label">Screen with OpenJev</span><h3>Catch clear role mismatches</h3><p>OpenJev screens for clear mismatches between the job duties and the target roles. Uncertain results or service errors don’t disqualify a listing.</p></li>
-<li><span class="label">Assess fit</span><h3>Review a recommendation</h3><p>OpenAI compares the remaining jobs with my profile and returns a recommendation, matched skills, and potential gaps. I review the shortlist in Streamlit.</p></li>
+<p class="intro">Each stage passes fewer listings to the next. Cheap, explainable checks run first; the model only sees what’s left.</p>
+<ol class="funnel">
+<li><h3>Collect<small>Normalize listings</small></h3><p>Fetch Greenhouse listings, map them to a common schema, and store them in MongoDB.</p></li>
+<li><h3>Check eligibility<small>Apply explicit rules</small></h3><p>Filter by location and employment type. Listings that fail an eligibility rule stop here.</p></li>
+<li><h3>Screen with OpenJev<small>Catch clear role mismatches</small></h3><p>OpenJev screens for clear mismatches between the job duties and the target roles. Uncertain results or service errors don’t disqualify a listing.</p></li>
+<li><h3>Assess fit with OpenAI<small>Review a recommendation</small></h3><p>OpenAI compares the remaining jobs with my profile and returns a recommendation, matched skills, and potential gaps.</p></li>
 </ol>
+<p class="funnel-end">I review the shortlist in Streamlit.</p>
 </section>
-<section class="samples" aria-labelledby="examples">
-<p class="eyebrow">Illustrative examples</p>
+
+<section class="decision" aria-labelledby="design">
+<h2 id="design">Why I split screening from scoring</h2>
+<p>I keep location and employment requirements in explicit rules so I can tell exactly why a listing was excluded. I give OpenJev the narrower job of screening clear role mismatches. If it’s unsure or unavailable, I’d rather keep the listing for detailed assessment than miss a potentially good fit.</p>
+</section>
+
+<section aria-labelledby="examples">
 <h2 id="examples">Two listings, two outcomes</h2>
-<p>Both listings are fictional. The decisions and score illustrate the workflow, not actual model output.</p>
-<div class="sample-grid">
-<article class="sample">
-<span class="label">OpenJev · Screened out</span>
+<p class="intro">Both listings are fictional. The decisions and score illustrate the workflow, not actual model output.</p>
+<div class="examples-grid">
+<article class="listing">
 <h3>Technical Program Manager</h3>
-<p class="meta">Full-time · U.S. remote</p>
+<p class="meta">Full-time, U.S. remote</p>
+<ol class="route" aria-label="How far this listing got">
+<li>Collected</li><li>Eligible</li><li class="stopped">Screened out</li><li class="unreached">Not assessed</li>
+</ol>
 <dl>
 <dt>Eligibility</dt><dd>Passes the location and employment rules.</dd>
 <dt>Role fit</dt><dd>The role focuses on coordinating delivery and tracking milestones, with no hands-on software development responsibilities.</dd>
-<dt>Outcome</dt><dd>OpenJev flags low role fit. The listing stops before OpenAI matching.</dd>
+<dt>Outcome</dt><dd><span class="verdict">OpenJev flags low role fit.</span> The listing stops before OpenAI matching.</dd>
 </dl>
+<details><summary>See what reaches the shortlist</summary><p>Nothing in this example. The screen stops the listing before the detailed match stage, so there’s no match score or recommendation to review.</p></details>
 </article>
-<article class="sample">
-<span class="label">OpenAI · Detailed match</span>
+<article class="listing">
 <h3>Backend Engineer</h3>
-<p class="meta">Full-time · Austin, TX</p>
+<p class="meta">Full-time, Austin, TX</p>
+<ol class="route" aria-label="How far this listing got">
+<li>Collected</li><li>Eligible</li><li>Passed screen</li><li class="reached-end">Shortlisted</li>
+</ol>
 <dl>
-<dt>Eligibility and screening</dt><dd>Passes the eligibility rules and proceeds past OpenJev.</dd>
-<dt>Illustrative match score</dt><dd><output>84 / 100</output></dd>
+<dt>Match score</dt><dd><span class="score">84</span> out of 100, illustrative</dd>
 <dt>Why it matches</dt><dd>The role calls for Python, REST API design, and AWS, which align with the example candidate’s profile.</dd>
 <dt>What to verify</dt><dd>The posting also asks for production Kubernetes experience. The profile doesn’t establish it, so it’s flagged as a gap.</dd>
 </dl>
+<details><summary>See what reaches the shortlist</summary><p>The recommendation gives me a reason to look closer: Python, REST API design, and AWS match the candidate’s experience; production Kubernetes is still an open question.</p></details>
 </article>
 </div>
 </section>
-<footer>Mavis Huang · Job Matching Agent · <a href="https://www.linkedin.com/in/mavis-huang-7328b352/">LinkedIn</a></footer>
 </main>
+<footer><span>Mavis Huang, Job Matching Agent</span><a href="https://www.linkedin.com/in/mavis-huang-7328b352/">LinkedIn</a></footer>
 </body>
 </html>
