@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mavis Huang's case study on an AI-assisted development workflow: from manual agent handoffs to scheduled, state-based handoffs between Codex and Claude Code.">
+<title>AI-Assisted Development Workflow | Mavis Huang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#edf0f2;
+  --ink:#17202e;
+  --muted:#4f5b6b;
+  --line:#c5cdd6;
+  --bar:#dce3ec;
+  --keep:#f3d34a;
+  --soft-keep:#f8e6a0;
+  --stop:#a8324a;
+  --link:#24489c;
+  --wrap:min(68rem,calc(100% - 3rem));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 "Schibsted Grotesk",system-ui,sans-serif;font-feature-settings:"ss01"}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0}
+a{color:var(--link);text-underline-offset:.18em}
+a:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:2px}
+
+.mast,main,footer{width:var(--wrap);margin-inline:auto}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.4rem 0;border-bottom:1px solid var(--line)}
+.mast strong{font-weight:700}
+.mast a{color:inherit;text-decoration:none}
+
+/* Hero */
+.hero{padding:clamp(3.5rem,9vw,7rem) 0 clamp(3rem,6vw,4.5rem);display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:clamp(1.75rem,3.5vw,2.75rem) 4rem;align-items:start}
+.hero h1{grid-column:1/-1;font-weight:850;font-size:calc(min(68rem,100vw - 3rem) / 10.85);line-height:.92;letter-spacing:-.055em;margin-left:-.04em}
+.hero h1 span{display:block;white-space:nowrap}
+.lede{font-size:clamp(1.15rem,1.9vw,1.38rem);line-height:1.5;max-width:36em;text-wrap:pretty}
+.lede + .lede{margin-top:1rem;color:var(--muted);font-size:clamp(1.02rem,1.5vw,1.12rem)}
+.stack{list-style:none;padding:0 0 0 1rem;border-left:3px solid var(--ink);color:var(--muted);font-size:.95rem;line-height:1.7}
+.stack li:first-child{color:var(--ink);font-weight:650}
+
+section{padding:clamp(2.75rem,6vw,4.5rem) 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:780;line-height:1.05;letter-spacing:-.035em}
+.intro{color:var(--muted);max-width:38em;margin-top:.8rem}
+
+/* Versions: the signature element. Each version is stepped further in,
+   and its relay strip shows how often I sit in the path of a handoff. */
+.versions{list-style:none;padding:0;margin-top:2.4rem;display:grid;gap:.6rem}
+.versions > li{--i:0;margin-left:calc(var(--i) * clamp(1rem,6vw,5.5rem));background:var(--bar);padding:1.4rem 1.5rem 1.5rem;display:grid;grid-template-columns:3.2rem 14rem minmax(0,1fr);gap:.4rem 1.5rem;align-items:start;transform-origin:left center}
+.versions > li:nth-child(2){--i:1}
+.versions > li:nth-child(3){--i:2;background:var(--soft-keep)}
+.v-num{font-weight:850;font-size:1.9rem;line-height:1;letter-spacing:-.04em;color:var(--muted)}
+.versions > li:nth-child(3) .v-num{color:var(--ink)}
+.versions h3{font-size:1.2rem;font-weight:720;line-height:1.25}
+.versions h3 small{display:block;font-size:.88rem;font-weight:500;color:var(--muted);margin-top:.15rem}
+.v-body{display:grid;gap:.75rem}
+.v-body p{color:var(--muted);max-width:36em}
+.versions > li:nth-child(3) .v-body p,.versions > li:nth-child(3) h3 small{color:var(--ink)}
+.v-body .changed{color:var(--ink)}
+.v-body .changed b{font-weight:700}
+.bottleneck{font-size:.92rem;color:var(--ink)}
+.bottleneck b{background:var(--paper);padding:.05rem .35rem;font-weight:650}
+
+.relay{list-style:none;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .3rem;font-size:.85rem;line-height:1.3}
+.relay li{padding:.28rem .55rem;background:var(--paper);color:var(--ink)}
+.relay li.me{background:var(--keep);font-weight:750}
+.relay li.file{background:var(--ink);color:#fff;font-weight:650}
+.relay li.arrow{background:none;padding:0 .1rem;color:var(--muted)}
+.relay li.note{background:none;padding:0 0 0 .4rem;color:var(--muted);font-style:italic}
+.relay-key{display:flex;gap:1.25rem;flex-wrap:wrap;margin-top:1.1rem;font-size:.88rem;color:var(--muted)}
+.relay-key span::before{content:"";display:inline-block;width:.8rem;height:.8rem;margin-right:.4rem;vertical-align:-.08rem;background:var(--keep)}
+.relay-key span.k-file::before{background:var(--ink)}
+
+/* Run logic */
+.relay.now{margin-top:1.4rem;font-size:.95rem}
+.relay.now li{background:var(--bar)}
+.relay.now li.me{background:var(--keep)}
+.relay.now li.file{background:var(--ink)}
+.relay.now li.arrow{background:none}
+.relay.now + .intro{margin-top:1.4rem}
+.steps-title{font-size:1.15rem;font-weight:720;margin-bottom:.7rem}
+
+.run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1.5rem 4rem}
+.run .intro{margin-top:.8rem}
+.steps{list-style:none;padding:0;counter-reset:step;display:grid;gap:0}
+.steps li{counter-increment:step;display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:0 1rem;padding:.9rem 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:3px solid var(--ink)}
+.steps li::before{content:counter(step);font-weight:800;font-size:1.3rem;line-height:1.25;color:var(--muted)}
+.steps b{display:block;font-weight:700}
+.steps p{color:var(--muted)}
+.steps .exit{margin-top:.6rem;padding-left:.8rem;border-left:3px solid var(--stop);color:var(--ink)}
+.steps .exit b{display:inline;color:var(--stop)}
+
+/* Artifacts */
+.artifacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2rem 1.75rem;margin-top:2.2rem}
+.artifacts div{border-top:3px solid var(--ink);padding-top:.9rem}
+.artifacts dt{font-weight:720;font-size:1.1rem}
+.artifacts dd{color:var(--muted);margin-top:.3rem}
+
+.rules{list-style:none;padding:0;margin-top:2.6rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 2.5rem}
+.rules li{font-size:1.05rem;line-height:1.5}
+.rules strong{display:block;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:820;letter-spacing:-.03em;line-height:1.1;margin-bottom:.35rem}
+
+/* Stage table */
+.table-wrap{margin-top:2.2rem;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:40rem;font-size:.98rem}
+th,td{text-align:left;vertical-align:top;padding:.85rem 1rem .85rem 0;border-top:1px solid var(--line)}
+thead th{border-top:3px solid var(--ink);font-weight:700;font-size:.92rem;color:var(--muted)}
+tbody th{font-weight:720}
+td{color:var(--muted)}
+.gate{display:inline;background:var(--keep);color:var(--ink);font-weight:700;padding:.05rem .3rem;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.table-note{margin-top:1.2rem;color:var(--muted);max-width:42em;font-size:.95rem}
+
+/* Observed */
+.observed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2rem 4rem;align-items:start}
+.compare{display:grid;gap:.6rem;margin-top:1.6rem}
+.bar{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:1rem;align-items:center;font-size:.95rem}
+.bar span{color:var(--muted)}
+.bar i{display:block;height:2.4rem;background:var(--bar);position:relative}
+.bar i b{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;color:var(--ink);white-space:nowrap}
+.bar.after i{width:24%;min-width:7.6rem;background:var(--keep)}
+.caveat{margin-top:1rem;color:var(--muted);font-size:.92rem;max-width:34em}
+.observed .lesson p{font-size:clamp(1.08rem,1.5vw,1.2rem);line-height:1.6;max-width:34em}
+.observed .lesson p + p{margin-top:1rem}
+.lesson h3{font-size:1.15rem;font-weight:720;margin:1.8rem 0 .6rem;padding-top:1rem;border-top:3px solid var(--ink)}
+
+/* Next experiment */
+.proposal-tag{display:inline-block;margin-top:1rem;border:2px solid var(--ink);padding:.1rem .5rem;font-weight:650;font-size:.92rem}
+.next{list-style:none;padding:0;margin-top:2.2rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 3.5rem}
+.next li{border-top:3px solid var(--ink);padding-top:.9rem}
+.next h3{font-size:1.2rem;font-weight:720;line-height:1.25}
+.next p{color:var(--muted);margin-top:.4rem}
+.closing{margin-top:clamp(3rem,6vw,4.5rem);font-size:clamp(1.4rem,2.6vw,2rem);font-weight:720;line-height:1.3;letter-spacing:-.02em;max-width:30em;text-wrap:balance}
+.closing mark{background:var(--keep);color:inherit;padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.6rem 0 2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
+footer nav{display:flex;gap:1.5rem}
+
+@media (prefers-reduced-motion:no-preference){
+  .versions > li{animation:grow .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 120ms + 150ms)}
+  @keyframes grow{from{transform:scaleX(.4);opacity:0}to{transform:none;opacity:1}}
+}
+
+@media (max-width:60rem){
+  .versions > li{grid-template-columns:3.2rem minmax(0,1fr)}
+  .v-body{grid-column:2}
+  .rules{grid-template-columns:1fr}
+  .artifacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:48rem){
+  .hero{grid-template-columns:1fr}
+  .run,.observed,.next{grid-template-columns:1fr}
+}
+@media (max-width:34rem){
+  :root{--wrap:calc(100% - 2rem)}
+  .hero h1{font-size:calc((100vw - 2rem) / 6.5);line-height:.88}
+  .hero h1 .l2{white-space:normal}
+  .versions > li{margin-left:calc(var(--i) * .75rem);padding:1.1rem 1rem 1.2rem;grid-template-columns:2.2rem minmax(0,1fr);gap:.3rem .7rem}
+  .v-num{font-size:1.4rem}
+  .stack{display:flex;flex-wrap:wrap;gap:0 1rem}
+  .bar{grid-template-columns:1fr;gap:.3rem}
+  .artifacts{grid-template-columns:1fr}
+  .bar.after i{width:40%}
+}
+</style>
+</head>
+<body>
+<header class="mast"><a class="home" href="index.html"><strong>Mavis Huang</strong></a><span>Engineering case study</span></header>
+<main>
+<div class="hero">
+<h1><span>AI-Assisted</span><span class="l2">Development Workflow</span></h1>
+<div>
+<p class="lede">Coding agents made individual tasks faster, but I was still relaying prompts, recovering context, and watching for scope drift. I wanted a workflow I could reuse across projects: agents handle routine work without me sitting in front of them, while I keep control over scope, evidence, and release decisions.</p>
+<p class="lede">I designed a workflow where Claude Code and Codex hand off work through shared task state, verify the exact version under review, and stop when a decision needs my approval. BenchmarkFramework was the first project where I tried it.</p>
+</div>
+<ul class="stack" aria-label="Tools and building blocks">
+<li>Claude Code</li><li>Codex</li><li>Orchestrator agent</li><li>Reusable skills</li><li>Native schedules</li><li>Shared handoff and lock</li>
+</ul>
+</div>
+
+<section class="run" aria-labelledby="run">
+<div>
+<h2 id="run">How it runs now</h2>
+<p class="intro">Codex and Claude Code each wake on their own native schedule and pass work through a shared handoff in the same checkout. An orchestrator sets up the schedules and instructions, then only watches for meaningful progress or blockers. I step in at decision gates.</p>
+<ul class="relay now" aria-label="Current handoff path">
+<li>Claude Code</li><li class="arrow" aria-hidden="true">⇄</li><li class="file">Shared handoff</li><li class="arrow" aria-hidden="true">⇄</li><li>Codex</li><li class="arrow" aria-hidden="true">→</li><li class="me">Me, at decision gates</li>
+</ul>
+<p class="intro">A wake-up is not permission. Every run starts by reading the handoff, and runs that aren’t needed end without touching anything.</p>
+</div>
+<div><h3 class="steps-title">On each scheduled run</h3>
+<ol class="steps">
+<li><div><b>Read the handoff</b><p>Check the current task, next actor and action, round, candidate version, and any blocker.</p>
+<p class="exit"><b>Exit without changes</b> if it isn’t this agent’s turn, another run holds the lock, or the task is waiting for a human.</p></div></li>
+<li><div><b>Claim the task under the lock</b><p>The shared lock keeps two agents from claiming or changing the same handoff at once.</p></div></li>
+<li><div><b>Confirm the version</b><p>Check it’s working from the intended candidate, not a stale copy.</p></div></li>
+<li><div><b>Do one step</b><p>Claude Code implements or fixes one task. Codex reviews that exact candidate.</p></div></li>
+<li><div><b>Record the next action, then release</b><p>Write who acts next and what they do before giving up the lock.</p></div></li>
+</ol>
+</div>
+</section>
+
+<section aria-labelledby="artifacts">
+<h2 id="artifacts">The files that carry the state</h2>
+<p class="intro">Agents don’t rely on chat history. Everything the next actor needs lives in a small set of artifacts in the shared checkout.</p>
+<dl class="artifacts">
+<div><dt>Approved design</dt><dd>Defines intended behavior, scope boundaries, and acceptance criteria.</dd></div>
+<div><dt>Task card</dt><dd>Defines one task’s scope, dependencies, case IDs, and required evidence.</dd></div>
+<div><dt>Shared handoff</dt><dd>Records the current task, next actor and action, round, candidate version, and any blocker.</dd></div>
+<div><dt>Shared lock</dt><dd>Prevents two agents from claiming or changing the same handoff at the same time.</dd></div>
+<div><dt>Review and closure records</dt><dd>Tie decisions and test results to the reviewed version and preserve the local commit for each completed task.</dd></div>
+</dl>
+<ul class="rules">
+<li><strong>Approval expires</strong>If a file changes after review, the old approval doesn’t carry over.</li>
+<li><strong>Three rounds, then me</strong>Fix-and-review cycles are capped at three. A remaining blocker stops dependent work and comes to me.</li>
+<li><strong>Nothing silently dropped</strong>Non-blocking findings are recorded, without holding up unrelated work. Each pass ends in one scoped local commit.</li>
+</ul>
+</section>
+
+<section aria-labelledby="stages">
+<h2 id="stages">The same pattern, every stage</h2>
+<p class="intro">Each stage gets a new Codex session and a dedicated Claude schedule, with stage-specific instructions and state. Authors and reviewers swap so no one checks their own work. I own the highlighted gates.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Stage</th><th scope="col">Author</th><th scope="col">Independent reviewer</th><th scope="col">What moves it forward</th></tr></thead>
+<tbody>
+<tr><th scope="row">Design</th><td>Codex</td><td>Claude</td><td><span class="gate">My approval of the design</span></td></tr>
+<tr><th scope="row">Test-case draft</th><td>Codex with the test-case skill</td><td>Claude</td><td><span class="gate">My approval</span>, then publication to the catalog</td></tr>
+<tr><th scope="row">Task breakdown</th><td>Codex</td><td>Claude</td><td>Independent pass with no blocker</td></tr>
+<tr><th scope="row">Implementation</th><td>Claude Code</td><td>Codex</td><td>Pass and one local commit per completed task</td></tr>
+<tr><th scope="row">Completion</th><td>Agents assemble and cross-check the evidence</td><td>Me</td><td><span class="gate">My explicit final acceptance</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="table-note">The pattern is reusable. BenchmarkFramework’s case IDs, local operating environment, and permission constraints are not assumptions for other projects.</p>
+</section>
+
+<section class="observed" aria-labelledby="observed">
+<div>
+<h2 id="observed">What I observed</h2>
+<div class="compare" role="img" aria-label="Similar task count: about two days with the orchestrator-led version, about one afternoon with native schedules.">
+<div class="bar"><span>V1, orchestrator-led</span><i><b>~2 days</b></i></div>
+<div class="bar after"><span>V2, native schedules</span><i><b>~1 afternoon</b></i></div>
+</div>
+<p class="caveat">Work with a similar number of tasks, including disconnections. An observation from project work, not a controlled comparison: task difficulty, interruptions, and active work time weren’t held constant.</p>
+</div>
+<div class="lesson">
+<p>The bigger change was that I didn’t have to be present for every routine handoff.</p>
+<h3>A limit one task exposed</h3>
+<p>After a missing dependency paused the workflow, I treated recovery as unverified until the receiving agent actually claimed the next task. A schedule can be active while the local app or computer is unavailable. A ready task is not the same as work in progress.</p>
+</div>
+</section>
+
+<section aria-labelledby="versions">
+<h2 id="versions">How I got here</h2>
+<p class="intro">Three versions across BenchmarkFramework Phases 1–3, each built on what went wrong in the last. The strips show who carries work from one step to the next. Yellow is me.</p>
+<ol class="versions">
+<li>
+<span class="v-num">V0</span>
+<h3>Manual handoffs<small>BenchmarkFramework Phase 1</small></h3>
+<div class="v-body">
+<ul class="relay" aria-label="V0 handoff path">
+<li class="me">Me</li><li class="arrow" aria-hidden="true">→</li><li>Design agent</li><li class="arrow" aria-hidden="true">→</li><li class="me">Me</li><li class="arrow" aria-hidden="true">→</li><li>Review agent</li><li class="arrow" aria-hidden="true">→</li><li class="me">Me</li><li class="arrow" aria-hidden="true">→</li><li>Implementation agent</li>
+</ul>
+<p class="bottleneck">Bottleneck: <b>manual coordination</b></p>
+<p>I copied prompts and context into each session and carried feedback back. Delivery got faster, but I was still the coordinator. Agents lost earlier instructions, repeated mistakes, and kept improving solutions that had drifted from the goal. In Job Matching Agent, an MVP brief grew into an open-ended production-readiness effort within a week, so I cut the scope and started over.</p>
+<p class="changed"><b>What I changed:</b> moved conventions into reusable skills, made the approved design the common reference, and wrote down what the next agent needed instead of rebuilding it from chat history. The approved goal and non-goals became something every agent could reread to decide when to stop.</p>
+</div>
+</li>
+<li>
+<span class="v-num">V1</span>
+<h3>Orchestrator-led coordination<small>BenchmarkFramework Phase 2</small></h3>
+<div class="v-body">
+<ul class="relay" aria-label="V1 handoff path">
+<li>Orchestrator</li><li class="arrow" aria-hidden="true">→</li><li>Claude Code</li><li class="arrow" aria-hidden="true">→</li><li>Orchestrator</li><li class="arrow" aria-hidden="true">→</li><li>Codex review</li><li class="note">checks every 30 min</li>
+</ul>
+<p class="bottleneck">Bottleneck: <b>unreliable handoffs</b></p>
+<p>An orchestrator assigned tasks, monitored progress, and coordinated implementation and independent review. I no longer watched both sessions, but the orchestrator had to reach across desktop apps. Desktop control could disconnect, and the shortest check interval was 30 minutes, so a finished step could sit idle. Coordination was still on the critical path.</p>
+<p>I also made testing explicit: test drafts start from an approved design, each test has one objective, I review the whole draft together, and only the approved version enters the catalog.</p>
+<p class="changed"><b>What I changed:</b> stopped making the orchestrator the messenger for every transition. Each agent got its own native schedule, and they exchanged work through the same checkout.</p>
+</div>
+</li>
+<li>
+<span class="v-num">V2</span>
+<h3>Scheduled, state-based handoffs<small>BenchmarkFramework Phase 3</small></h3>
+<div class="v-body">
+<ul class="relay" aria-label="V2 handoff path">
+<li>Claude Code</li><li class="arrow" aria-hidden="true">⇄</li><li class="file">Shared handoff</li><li class="arrow" aria-hidden="true">⇄</li><li>Codex</li><li class="arrow" aria-hidden="true">→</li><li class="me">Me, at decision gates</li>
+</ul>
+<p class="bottleneck">Bottleneck now: <b>my review time</b></p>
+<p>The system described above. The orchestrator stopped being the messenger: it sets up schedules and instructions, and the shared handoff decides who is allowed to act.</p>
+</div>
+</li>
+</ol>
+<p class="relay-key"><span>I carry the work</span><span class="k-file">Shared state the agents read and write</span></p>
+</section>
+
+<section aria-labelledby="next">
+<h2 id="next">Next: review what matters, not every line</h2>
+<p class="intro">V2 cut the need for live oversight, but design documents, test cases, and acceptance reports still take time to review. I want to change the default review depth before changing which decisions a human owns.</p>
+<p class="proposal-tag">Proposal, not yet verified</p>
+<ul class="next">
+<li><h3>Keep the decision gates</h3><p>I still approve the design, test scope, and final acceptance. Scope expansion, permissions, real data, or deployment still need explicit approval.</p></li>
+<li><h3>Lead with a one-page review packet</h3><p>What changed, what’s out of scope, which decisions are new or high risk, which checks didn’t run, and exactly what I’m approving. Full cases and reports stay available for spot checks.</p></li>
+<li><h3>Let low-risk, reversible work flow</h3><p>Once the contract is agreed, agents handle routine revisions and follow-on tasks without calling me back for each transition.</p></li>
+<li><h3>Measure the trade-off</h3><p>Track my active review minutes, time spent waiting at human gates, and rework after acceptance caused by missed issues. Less reading only counts if important issues still surface.</p></li>
+</ul>
+<p class="closing">The goal isn’t to remove people from the workflow. It’s to make human involvement deliberate: <mark>set direction, resolve real trade-offs, and verify outcomes</mark> without becoming the transport layer between agents.</p>
+</section>
+</main>
+<footer><span>Mavis Huang, AI-Assisted Development Workflow</span><nav><a href="index.html">Home</a><a href="job-matching-agent.html">Job Matching Agent</a><a href="https://www.linkedin.com/in/mavis-huang/">LinkedIn</a></nav></footer>
+</body>
+</html>

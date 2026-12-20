@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Mavis Huang's engineering case study on rules-based eligibility, OpenJev screening, and LLM-assisted job matching.">
-<title>Job Matching Agent | Mavis Huang</title>
+<meta name="description" content="Mavis Huang, software engineer focused on backend systems and applied AI. Case studies on LLM-assisted job matching and an AI-assisted development workflow.">
+<title>Mavis Huang | Backend and Applied AI Engineer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@
   --line:#c5cdd6;
   --bar:#dce3ec;
   --keep:#f3d34a;
+  --soft-keep:#f8e6a0;
   --stop:#a8324a;
   --link:#24489c;
   --wrap:min(68rem,calc(100% - 3rem));
@@ -24,158 +25,214 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 "Schibsted Grotesk",system-ui,sans-serif;font-feature-settings:"ss01"}
-h1,h2,h3,p,dl,dd,ol{margin:0}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0}
 a{color:var(--link);text-underline-offset:.18em}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:2px}
+a:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:2px}
 
 .mast,main,footer{width:var(--wrap);margin-inline:auto}
 .mast{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.4rem 0;border-bottom:1px solid var(--line)}
 .mast strong{font-weight:700}
+.mast nav{display:flex;gap:1.5rem}
+.mast nav a{color:inherit}
 
 /* Hero */
 .hero{padding:clamp(3.5rem,9vw,7rem) 0 clamp(3rem,6vw,4.5rem);display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:clamp(1.75rem,3.5vw,2.75rem) 4rem;align-items:start}
-.hero h1{grid-column:1/-1;font-weight:850;font-size:calc(min(68rem,100vw - 3rem) / 9.15);line-height:.9;letter-spacing:-.055em;white-space:nowrap;margin-left:-.04em}
+.hero h1{grid-column:1/-1;font-weight:850;font-size:calc(min(68rem,100vw - 3rem) / 5.95);line-height:.88;letter-spacing:-.06em;white-space:nowrap;margin-left:-.05em}
 .lede{font-size:clamp(1.15rem,1.9vw,1.38rem);line-height:1.5;max-width:36em;text-wrap:pretty}
-.stack{list-style:none;padding:0 0 0 1rem;border-left:3px solid var(--ink);color:var(--muted);font-size:.95rem;line-height:1.7}
-.stack li:first-child{color:var(--ink);font-weight:650}
+.lede mark{background:var(--keep);color:inherit;padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lede + .lede{margin-top:1rem;color:var(--muted);font-size:clamp(1.02rem,1.5vw,1.12rem)}
+.facts{list-style:none;padding:0 0 0 1rem;border-left:3px solid var(--ink);color:var(--muted);font-size:.95rem;line-height:1.7}
+.facts li:first-child{color:var(--ink);font-weight:650}
 
 section{padding:clamp(2.75rem,6vw,4.5rem) 0;border-top:1px solid var(--line)}
 h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:780;line-height:1.05;letter-spacing:-.035em}
 .intro{color:var(--muted);max-width:38em;margin-top:.8rem}
 
-/* Funnel: the signature element. Each stage is narrower than the last. */
-.funnel{list-style:none;padding:0;margin-top:2.2rem;display:grid;gap:.5rem;counter-reset:stage}
-.funnel li{--i:0;counter-increment:stage;margin-left:calc(var(--i) * clamp(1rem,7vw,6.5rem));background:var(--bar);padding:1.15rem 1.4rem 1.25rem;display:grid;grid-template-columns:2.2rem 15rem minmax(0,1fr);gap:.2rem 1.25rem;align-items:baseline;transform-origin:left center}
-.funnel li::before{content:counter(stage);font-weight:800;font-size:1.5rem;line-height:1;color:var(--muted)}
-.funnel h3{font-size:1.15rem;font-weight:720;line-height:1.3}
-.funnel h3 small{display:block;font-size:.88rem;font-weight:500;color:var(--muted)}
-.funnel p{color:var(--muted);max-width:34em}
-.funnel li:nth-child(2){--i:1}
-.funnel li:nth-child(3){--i:2;background:#f8e6a0}
-.funnel li:nth-child(4){--i:3;background:var(--keep)}
-.funnel li:nth-child(3)::before,.funnel li:nth-child(3) p,.funnel li:nth-child(3) small,.funnel li:nth-child(4)::before,.funnel li:nth-child(4) p,.funnel li:nth-child(4) small{color:var(--ink)}
-.funnel-end{margin:.9rem 0 0 calc(3 * clamp(1rem,7vw,6.5rem));font-weight:700}
+/* Case studies: each entry carries a miniature of its page's signature element */
+.cases{list-style:none;padding:0;margin-top:2.4rem;display:grid;gap:.6rem}
+.case{position:relative;background:var(--bar);display:grid;grid-template-columns:3.2rem minmax(0,1fr) 19rem;gap:.5rem 2rem;padding:1.6rem 1.6rem 1.7rem;transition:background .2s}
+.case:hover{background:#d3dbe6}
+.case .num{font-weight:850;font-size:1.9rem;line-height:1;letter-spacing:-.04em;color:var(--muted)}
+.case h3{font-size:clamp(1.45rem,2.6vw,1.9rem);font-weight:780;letter-spacing:-.03em;line-height:1.1}
+.case h3 a{color:var(--ink);text-decoration:none}
+.case h3 a::after{content:"";position:absolute;inset:0}
+.case h3 a:focus-visible{outline:none}
+.case:has(a:focus-visible){outline:2px solid var(--link);outline-offset:3px}
+.case h3 span{display:inline-block;transition:transform .2s}
+.case:hover h3 span{transform:translateX(.25rem)}
+.case p{color:var(--muted);margin-top:.6rem;max-width:34em}
+.tags{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-top:1rem;font-size:.9rem;color:var(--ink);font-weight:600}
+.mini{align-self:center}
 
-/* Design decision: heading left, argument right */
-.decision{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:1.5rem 4rem}
-.decision p{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6;max-width:34em}
+/* Mini funnel for Job Matching Agent */
+.mini-funnel{list-style:none;padding:0;display:grid;gap:.3rem}
+.mini-funnel li{height:1.05rem;background:var(--paper);font-size:.72rem;line-height:1.05rem;padding-left:.45rem;color:var(--muted);white-space:nowrap}
+.mini-funnel li:nth-child(2){margin-left:1.6rem}
+.mini-funnel li:nth-child(3){margin-left:3.2rem;background:var(--soft-keep);color:var(--ink)}
+.mini-funnel li:nth-child(4){margin-left:4.8rem;background:var(--keep);color:var(--ink);font-weight:700}
 
-/* Examples */
-.examples-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,4vw,3.5rem);margin-top:2.4rem}
-.listing{border-top:3px solid var(--ink);padding-top:1.1rem}
-.listing h3{font-size:1.5rem;font-weight:760;letter-spacing:-.02em;line-height:1.2}
-.listing .meta{color:var(--muted);margin-top:.15rem}
+/* Mini relay for the workflow */
+.mini-relay{display:grid;gap:.35rem;font-size:.76rem;line-height:1.25}
+.mini-relay ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.2rem;align-items:center}
+.mini-relay li{padding:.12rem .35rem;background:var(--paper);color:var(--muted)}
+.mini-relay li.me{background:var(--keep);color:var(--ink);font-weight:700}
+.mini-relay li.file{background:var(--ink);color:#fff;font-weight:600}
+.mini-relay b{font-weight:700;color:var(--muted);width:1.5rem;display:inline-block;background:none;padding:0}
 
-.route{list-style:none;padding:0;margin:1.2rem 0 1.4rem;display:grid;grid-template-columns:repeat(4,1fr);font-size:.82rem;color:var(--muted)}
-.route li{position:relative;padding-top:1.35rem}
-.route li::before{content:"";position:absolute;top:0;left:0;width:.85rem;height:.85rem;border-radius:50%;border:2px solid var(--ink);background:var(--ink)}
-.route li::after{content:"";position:absolute;top:calc(.425rem - 1px);left:.85rem;right:0;height:2px;background:var(--ink)}
-.route li:last-child::after{display:none}
-.route .stopped{color:var(--stop);font-weight:700}
-.route .stopped::before{background:var(--stop);border-color:var(--stop)}
-.route .stopped::after,.route .unreached::after{background:var(--line)}
-.route .unreached::before{background:transparent;border-color:var(--line)}
-.route .reached-end{color:var(--ink);font-weight:700}
-.route .reached-end::before{background:var(--keep)}
+/* Experience */
+.exp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1.5rem 4rem}
+.roles{list-style:none;padding:0}
+.roles > li{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.2rem 1.5rem;padding:1.2rem 0;border-top:1px solid var(--line)}
+.roles > li:first-child{border-top:3px solid var(--ink)}
+.when{color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+.roles h3{font-size:1.15rem;font-weight:720;line-height:1.3}
+.roles h3 small{display:block;font-size:.92rem;font-weight:500;color:var(--muted)}
+.wins{list-style:none;padding:0;margin-top:.8rem;display:grid;gap:.7rem}
+.wins li{padding-left:.9rem;border-left:3px solid var(--keep)}
+.wins b{font-weight:700}
+.wins span{color:var(--muted)}
+.roles > li > div > p{color:var(--muted);margin-top:.4rem;max-width:36em}
 
-.listing dl{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.75rem 1rem}
-.listing dt{font-weight:650}
-.listing dd{color:var(--muted)}
-.score{display:inline-block;background:var(--keep);color:var(--ink);font-weight:800;font-size:1.25rem;padding:0 .4rem;line-height:1.4}
-.verdict{color:var(--stop);font-weight:700}
-.listing details{margin-top:1.3rem;border-top:1px solid var(--line);padding-top:.8rem}
-.listing summary{cursor:pointer;font-weight:650;color:var(--link)}
-.listing details p{margin-top:.5rem;color:var(--muted)}
+.path{list-style:none;padding:0;margin-top:.7rem;display:flex;flex-wrap:wrap;gap:.3rem;font-size:.9rem}
+.path li{background:var(--bar);padding:.2rem .55rem;font-weight:600}
+.path li:last-child{background:var(--keep)}
+.path span{color:var(--muted);font-weight:500;margin-right:.4rem;font-variant-numeric:tabular-nums}
+.path + p{margin-top:.7rem}
+.edu{list-style:none;padding:0;margin-top:2rem;display:grid;gap:.4rem;font-size:.95rem}
+.edu b{font-weight:650}
+.edu span{color:var(--muted)}
+.exp-side h3{font-size:1.1rem;font-weight:720;margin-top:2.4rem}
+
+/* Contact */
+.contact{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap}
+.contact h2{max-width:16em;text-wrap:balance}
+.contact a.big{font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:720;color:var(--ink);text-decoration-color:var(--keep);text-decoration-thickness:.3em;text-underline-offset:-.05em;text-decoration-skip-ink:none}
+.contact a.big:hover{text-decoration-color:var(--ink)}
 
 footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.6rem 0 2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
 
 @media (prefers-reduced-motion:no-preference){
-  .funnel li{animation:grow .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 110ms + 150ms)}
-  @keyframes grow{from{transform:scaleX(.35);opacity:0}to{transform:none;opacity:1}}
+  .case{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+  .case:nth-child(2){animation-delay:.12s}
+  @keyframes rise{from{opacity:0;transform:translateY(.75rem)}to{opacity:1;transform:none}}
 }
+@media (prefers-reduced-motion:reduce){.case h3 span{transition:none}}
 
 @media (max-width:60rem){
-  .funnel li{grid-template-columns:2.2rem minmax(0,1fr)}
-  .funnel p{grid-column:2}
+  .case{grid-template-columns:3.2rem minmax(0,1fr)}
+  .mini{grid-column:2;max-width:22rem;margin-top:.6rem}
 }
 @media (max-width:48rem){
   .hero{grid-template-columns:1fr}
-  .decision,.examples-grid{grid-template-columns:1fr}
+  .exp{grid-template-columns:1fr}
+  .exp-side h3{margin-top:1.6rem}
 }
 @media (max-width:34rem){
   :root{--wrap:calc(100% - 2rem)}
-  .hero h1{white-space:normal;font-size:calc((100vw - 2rem) / 4.6);line-height:.86}
-  .funnel li{margin-left:calc(var(--i) * .75rem);padding:1rem 1rem 1.1rem;grid-template-columns:1.6rem minmax(0,1fr);gap:.2rem .6rem}
-  .funnel-end{margin-left:2.25rem}
-  .listing dl{grid-template-columns:1fr;gap:.1rem}
-  .listing dd{margin-bottom:.6rem}
-  .route{font-size:.75rem;line-height:1.25}
-  .route li{padding-right:.4rem}
-  .stack{display:flex;flex-wrap:wrap;gap:0 1rem}
+  .hero h1{white-space:normal;font-size:calc((100vw - 2rem) / 3.3);line-height:.85}
+  .case{grid-template-columns:2.2rem minmax(0,1fr);gap:.4rem .7rem;padding:1.2rem 1rem 1.3rem}
+  .case .num{font-size:1.4rem}
+  .roles > li{grid-template-columns:1fr}
+  .facts{display:flex;flex-wrap:wrap;gap:0 1rem}
+  .mast nav{gap:1rem}
+  .mast nav a[href="#work"]{display:none}
 }
 </style>
 </head>
 <body>
-<header class="mast"><strong>Mavis Huang</strong><span>Engineering case study</span></header>
+<header class="mast"><strong>Mavis Huang</strong><nav aria-label="Site"><a href="#work">Work</a><a href="#experience">Experience</a><a href="https://www.linkedin.com/in/mavis-huang/">LinkedIn</a></nav></header>
 <main>
 <div class="hero">
-<h1>Job Matching Agent</h1>
-<p class="lede">I built a tool that turns Greenhouse job listings into a shortlist of engineering roles. It checks eligibility, uses OpenJev to screen for role fit, then uses OpenAI to explain how the remaining jobs match my profile.</p>
-<ul class="stack" aria-label="Tech stack">
-<li>Python</li><li>MongoDB</li><li>Greenhouse API</li><li>OpenJev</li><li>OpenAI</li><li>Streamlit</li>
+<h1>Mavis Huang</h1>
+<div>
+<p class="lede">I’m a software engineer with 13+ years of experience, focused on <mark>backend systems and applied AI</mark>. Most recently I built REST APIs, MongoDB data models, and LangGraph agents for AI products at TrendAI.</p>
+<p class="lede">I’m looking for Backend or Applied AI Engineer roles. Below are two pieces of my own work, written up as case studies.</p>
+</div>
+<ul class="facts" aria-label="About">
+<li>Austin, Texas</li><li>Python, LangGraph, REST APIs</li><li>MongoDB, LLM evaluation</li><li>English and Mandarin</li>
 </ul>
 </div>
 
-<section aria-labelledby="pipeline">
-<h2 id="pipeline">From posting to shortlist</h2>
-<p class="intro">Each stage passes fewer listings to the next. Cheap, explainable checks run first; the model only sees what’s left.</p>
-<ol class="funnel">
-<li><h3>Collect<small>Normalize listings</small></h3><p>Fetch Greenhouse listings, map them to a common schema, and store them in MongoDB.</p></li>
-<li><h3>Check eligibility<small>Apply explicit rules</small></h3><p>Filter by location and employment type. Listings that fail an eligibility rule stop here.</p></li>
-<li><h3>Screen with OpenJev<small>Catch clear role mismatches</small></h3><p>OpenJev screens for clear mismatches between the job duties and the target roles. Uncertain results or service errors don’t disqualify a listing.</p></li>
-<li><h3>Assess fit with OpenAI<small>Review a recommendation</small></h3><p>OpenAI compares the remaining jobs with my profile and returns a recommendation, matched skills, and potential gaps.</p></li>
-</ol>
-<p class="funnel-end">I review the shortlist in Streamlit.</p>
-</section>
-
-<section class="decision" aria-labelledby="design">
-<h2 id="design">Why I split screening from scoring</h2>
-<p>I keep location and employment requirements in explicit rules so I can tell exactly why a listing was excluded. I give OpenJev the narrower job of screening clear role mismatches. If it’s unsure or unavailable, I’d rather keep the listing for detailed assessment than miss a potentially good fit.</p>
-</section>
-
-<section aria-labelledby="examples">
-<h2 id="examples">Two listings, two outcomes</h2>
-<p class="intro">Both listings are fictional. The decisions and score illustrate the workflow, not actual model output.</p>
-<div class="examples-grid">
-<article class="listing">
-<h3>Technical Program Manager</h3>
-<p class="meta">Full-time, U.S. remote</p>
-<ol class="route" aria-label="How far this listing got">
-<li>Collected</li><li>Eligible</li><li class="stopped">Screened out</li><li class="unreached">Not assessed</li>
-</ol>
-<dl>
-<dt>Eligibility</dt><dd>Passes the location and employment rules.</dd>
-<dt>Role fit</dt><dd>The role focuses on coordinating delivery and tracking milestones, with no hands-on software development responsibilities.</dd>
-<dt>Outcome</dt><dd><span class="verdict">OpenJev flags low role fit.</span> The listing stops before OpenAI matching.</dd>
-</dl>
-<details><summary>See what reaches the shortlist</summary><p>Nothing in this example. The screen stops the listing before the detailed match stage, so there’s no match score or recommendation to review.</p></details>
-</article>
-<article class="listing">
-<h3>Backend Engineer</h3>
-<p class="meta">Full-time, Austin, TX</p>
-<ol class="route" aria-label="How far this listing got">
-<li>Collected</li><li>Eligible</li><li>Passed screen</li><li class="reached-end">Shortlisted</li>
-</ol>
-<dl>
-<dt>Match score</dt><dd><span class="score">84</span> out of 100, illustrative</dd>
-<dt>Why it matches</dt><dd>The role calls for Python, REST API design, and AWS, which align with the example candidate’s profile.</dd>
-<dt>What to verify</dt><dd>The posting also asks for production Kubernetes experience. The profile doesn’t establish it, so it’s flagged as a gap.</dd>
-</dl>
-<details><summary>See what reaches the shortlist</summary><p>The recommendation gives me a reason to look closer: Python, REST API design, and AWS match the candidate’s experience; production Kubernetes is still an open question.</p></details>
-</article>
+<section id="work" aria-labelledby="work-h">
+<h2 id="work-h">Case studies</h2>
+<p class="intro">Each one explains what I built, the design decisions behind it, and what I’d check before trusting it.</p>
+<ol class="cases">
+<li class="case">
+<span class="num">01</span>
+<div>
+<h3><a href="job-matching-agent.html"><span>Job Matching Agent →</span></a></h3>
+<p>A tool that turns Greenhouse job listings into a shortlist of engineering roles. Explicit rules check eligibility, OpenJev screens out clear role mismatches, and OpenAI explains how the remaining jobs match my profile.</p>
+<ul class="tags" aria-label="Tech stack"><li>Python</li><li>MongoDB</li><li>OpenJev</li><li>OpenAI</li><li>Streamlit</li></ul>
 </div>
+<ol class="mini mini-funnel" aria-hidden="true">
+<li>Collect</li><li>Check eligibility</li><li>Screen</li><li>Shortlist</li>
+</ol>
+</li>
+<li class="case">
+<span class="num">02</span>
+<div>
+<h3><a href="ai-workflow.html"><span>AI-Assisted Development Workflow →</span></a></h3>
+<p>How I moved Codex and Claude Code from manual, copy-and-paste handoffs to scheduled, state-based handoffs, so agents handle routine work while I keep control of scope, evidence, and release decisions.</p>
+<ul class="tags" aria-label="Tools"><li>Claude Code</li><li>Codex</li><li>Native schedules</li><li>Shared handoff and lock</li></ul>
+</div>
+<div class="mini mini-relay" aria-hidden="true">
+<ul><b>V0</b><li class="me">Me</li><li>Agent</li><li class="me">Me</li><li>Agent</li><li class="me">Me</li></ul>
+<ul><b>V1</b><li>Orchestrator</li><li>Agent</li><li>Orchestrator</li></ul>
+<ul><b>V2</b><li>Claude</li><li class="file">Handoff</li><li>Codex</li><li class="me">Me</li></ul>
+</div>
+</li>
+</ol>
+</section>
+
+<section id="experience" class="exp" aria-labelledby="exp-h">
+<div class="exp-side">
+<h2 id="exp-h">Experience</h2>
+<p class="intro">Twelve years at TrendAI, from QA to Staff Software Engineer, after starting out in SSD firmware.</p>
+<h3>Education</h3>
+<ul class="edu">
+<li><b>M.Litt., Management</b><br><span>University of St Andrews, 2012</span></li>
+<li><b>M.S., Computer Science and Information Engineering</b><br><span>National Chung Cheng University, 2011</span></li>
+<li><b>B.S., Computer Science and Information Engineering</b><br><span>National Chung Cheng University, 2010</span></li>
+</ul>
+</div>
+<ol class="roles">
+<li>
+<span class="when">2024 to 2026</span>
+<div>
+<h3>Staff Software Engineer<small>TrendAI, Austin, Texas</small></h3>
+<ul class="wins">
+<li><b>AI Policy Platform.</b> <span>Co-designed and built core backend for the first production release: REST APIs, MongoDB data models, and product onboarding. Added monitoring that helped the team resolve recurring webhook delivery failures.</span></li>
+<li><b>AI-powered policy optimization.</b> <span>Led a LangGraph agent from CLI prototype to a chatbot-integrated proof of concept demonstrated to the CEO, with an evaluation loop that combines rule-based checks and LLM-as-a-judge feedback.</span></li>
+<li><b>Conversational AI.</b> <span>Migrated 9 of 10 Q&amp;A categories to the chatbot’s second release and built a LangGraph prompt selector, so the chatbot could explain why a search returned no results.</span></li>
+<li><b>Attack path prediction.</b> <span>Built Python and LLM components for the first release, and refined event filters that cut generated paths by more than half in the environments we analyzed.</span></li>
+</ul>
+</div>
+</li>
+<li>
+<span class="when">2014 to 2024</span>
+<div>
+<h3>QA Engineering to Senior SDET &amp; Team Lead<small>TrendAI, Taipei, Taiwan -> Austin, TX</small></h3>
+<ol class="path" aria-label="Promotions at TrendAI">
+<li>QA Engineer</li><li>Senior QA Engineer</li><li>Senior SDET and Team Lead</li>
+</ol>
+<p>Built Python automation frameworks for API and UI testing (Robot Framework) and supported CI testing. Led the team as squad lead and then team lead: ran Scrum, mentored engineers, and coordinated cross-team delivery.</p>
+</div>
+</li>
+<li>
+<span class="when">2013 to 2014</span>
+<div>
+<h3>Software and Firmware Engineer<small>VIA Technologies, New Taipei City, Taiwan</small></h3>
+<p>Designed SSD firmware storage methods and built Windows-based simulation components for firmware development and validation.</p>
+</div>
+</li>
+</ol>
+</section>
+
+<section class="contact" aria-labelledby="contact-h">
+<h2 id="contact-h">Hiring for backend or applied AI?</h2>
+<a class="big" href="https://www.linkedin.com/in/mavis-huang/">Message me on LinkedIn</a>
 </section>
 </main>
-<footer><span>Mavis Huang, Job Matching Agent</span><a href="https://www.linkedin.com/in/mavis-huang-7328b352/">LinkedIn</a></footer>
+<footer><span>Mavis Huang</span><span>Austin, Texas</span></footer>
 </body>
 </html>
