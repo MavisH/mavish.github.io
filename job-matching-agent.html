@@ -88,6 +88,11 @@ h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:780;line-height:1.05;letter-
 .listing summary{cursor:pointer;font-weight:650;color:var(--link)}
 .listing details p{margin-top:.5rem;color:var(--muted)}
 
+/* Demo media */
+.demo{margin:2.2rem 0 0}
+.demo video,.demo img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.demo figcaption{color:var(--muted);font-size:.95rem;margin-top:.6rem}
+
 footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.6rem 0 2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
 
 @media (prefers-reduced-motion:no-preference){
@@ -178,6 +183,22 @@ footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;paddin
 <details><summary>See what reaches the shortlist</summary><p>The recommendation gives me a reason to look closer: Python, REST API design, and AWS match the candidate’s experience; production Kubernetes is still an open question.</p></details>
 </article>
 </div>
+</section>
+
+<section aria-labelledby="dashboard">
+<h2 id="dashboard">The dashboard</h2>
+<p class="intro">A short walkthrough of the real interface running on synthetic data. Companies, listings and scores are fixed demo values, not live results or actual model output.</p>
+<figure class="demo">
+<video controls muted playsinline preload="metadata" width="1440" height="900" poster="assets/job-agent/dashboard.png" aria-label="Walkthrough of the Job Matching Agent dashboard">
+<source src="assets/job-agent/walkthrough.mp4" type="video/mp4">
+<a href="assets/job-agent/walkthrough.mp4">Download the walkthrough video</a>
+</video>
+<figcaption>Recommendations, application tracking, run history, screening decisions and preferences.</figcaption>
+</figure>
+<figure class="demo">
+<a href="assets/job-agent/role-screening.png"><img src="assets/job-agent/role-screening.png" width="2880" height="1800" loading="lazy" alt="Screening table for one run: two listings fail eligibility rules, one clear role mismatch is excluded, and four continue to detailed matching."></a>
+<figcaption>Per-job screening decisions. Listings that stop early never reach detailed matching. Select the image to enlarge it.</figcaption>
+</figure>
 </section>
 </main>
 <footer><span>Mavis Huang, Job Matching Agent</span><nav style="display:flex;gap:1.5rem"><a href="index.html">Home</a><a href="ai-workflow.html">AI-Assisted Development Workflow</a><a href="https://www.linkedin.com/in/mavis-huang/">LinkedIn</a></nav></footer>
