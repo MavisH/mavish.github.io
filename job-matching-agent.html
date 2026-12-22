@@ -88,6 +88,20 @@ h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:780;line-height:1.05;letter-
 .listing summary{cursor:pointer;font-weight:650;color:var(--link)}
 .listing details p{margin-top:.5rem;color:var(--muted)}
 
+/* Fit Evidence prototype */
+.prototype-label{display:inline-block;margin-bottom:.8rem;padding:.15rem .55rem;border:1px solid var(--line);font-size:.78rem;font-weight:700;letter-spacing:.045em;text-transform:uppercase;color:var(--muted)}
+.evidence-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:1.6rem 0 0;padding:0;list-style:none}
+.evidence-flow li{background:var(--bar);padding:1rem}
+.evidence-flow strong{display:block;font-size:.98rem}
+.evidence-flow span{display:block;color:var(--muted);font-size:.9rem;margin-top:.25rem}
+.evidence-pair{margin-top:1.1rem;padding:.9rem 1rem;background:#f8f9fa;border-left:3px solid var(--line)}
+.evidence-pair p{font-size:.94rem;color:var(--muted);overflow-wrap:anywhere}
+.evidence-pair p+p{margin-top:.5rem}
+.evidence-pair strong{color:var(--ink)}
+.evidence-result{font-weight:700;margin-top:1rem}
+.evidence-note{margin-top:1.4rem;color:var(--muted);font-size:.95rem;max-width:58em}
+@media (max-width:48rem){.evidence-flow{grid-template-columns:1fr}}
+
 /* Demo media */
 .demo{margin:2.2rem 0 0}
 .demo video,.demo img{display:block;width:100%;height:auto;border:1px solid var(--line)}
@@ -183,6 +197,46 @@ footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;paddin
 <details><summary>See what reaches the shortlist</summary><p>The recommendation gives me a reason to look closer: Python, REST API design, and AWS match the candidate’s experience; production Kubernetes is still an open question.</p></details>
 </article>
 </div>
+</section>
+
+<section aria-labelledby="fit-evidence">
+<span class="prototype-label">Offline prototype · Synthetic fixture</span>
+<h2 id="fit-evidence">Fit Evidence: grounding the recommendation</h2>
+<p class="intro">A convincing match explanation can still contain an unsupported claim. I built a separate prototype to verify that cited evidence actually appears in the job description and candidate profile, while keeping quote verification distinct from semantic support.</p>
+<ol class="evidence-flow" aria-label="Evidence verification process">
+<li><strong>1. Pin the source</strong><span>Identify the exact matching input with a version and content hash.</span></li>
+<li><strong>2. Verify each quote</strong><span>Check normalized text against its designated source, not the other source. Flag missing evidence or an unverifiable input.</span></li>
+<li><strong>3. Separate the judgment</strong><span>Report whether quotes exist independently of whether they support the claim.</span></li>
+</ol>
+<div class="examples-grid">
+<article class="listing">
+<h3>Supported claim</h3>
+<p class="meta">S1 · Synthetic Data Engineer fixture</p>
+<p class="evidence-result">Claim: Experience building data pipelines.</p>
+<div class="evidence-pair">
+<p><strong>Job description:</strong> “Build data pipelines” <strong>✓ Found</strong></p>
+<p><strong>Candidate profile:</strong> “Built data pipelines” <strong>✓ Found</strong></p>
+</div>
+<dl style="margin-top:1rem">
+<dt>Quote check</dt><dd>Both quotes found.</dd>
+<dt>Human label</dt><dd><strong>Supported.</strong> Both sources refer to building data pipelines.</dd>
+</dl>
+</article>
+<article class="listing">
+<h3>Unsupported claim</h3>
+<p class="meta">S2 · Same synthetic inputs</p>
+<p class="evidence-result">Claim: Led a 100-person team for ten years.</p>
+<div class="evidence-pair">
+<p><strong>Job description:</strong> “Build data pipelines” <strong>✓ Found</strong></p>
+<p><strong>Candidate profile:</strong> “Built data pipelines” <strong>✓ Found</strong></p>
+</div>
+<dl style="margin-top:1rem">
+<dt>Quote check</dt><dd>Both quotes found.</dd>
+<dt>Human label</dt><dd><span class="verdict">Not supported.</span> Neither quote establishes team size or tenure.</dd>
+</dl>
+</article>
+</div>
+<p class="evidence-note"><strong>Key distinction:</strong> quote presence is not proof that the claim is true. The prototype also demonstrates missing and misattributed quotes. The examples above are English renderings of fixed synthetic results; the human labels are predefined, not model judgments. The prototype runs offline and is not yet integrated into the production matching pipeline or dashboard.</p>
 </section>
 
 <section aria-labelledby="dashboard">
