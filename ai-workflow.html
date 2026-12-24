@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Mavis Huang's case study on an AI-assisted development workflow: from manual agent handoffs to scheduled, state-based handoffs between Codex and Claude Code.">
+<meta name="description" content="Mavis Huang's case study on AI-assisted development: scheduled handoffs between Codex and Claude Code, risk-based human review, and evidence-driven retrospective improvements.">
 <title>AI-Assisted Development Workflow | Mavis Huang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,14 +52,15 @@ h2{font-size:clamp(1.8rem,3.6vw,2.7rem);font-weight:780;line-height:1.05;letter-
 .versions{list-style:none;padding:0;margin-top:2.4rem;display:grid;gap:.6rem}
 .versions > li{--i:0;margin-left:calc(var(--i) * clamp(1rem,6vw,5.5rem));background:var(--bar);padding:1.4rem 1.5rem 1.5rem;display:grid;grid-template-columns:3.2rem 14rem minmax(0,1fr);gap:.4rem 1.5rem;align-items:start;transform-origin:left center}
 .versions > li:nth-child(2){--i:1}
-.versions > li:nth-child(3){--i:2;background:var(--soft-keep)}
+.versions > li:nth-child(3){--i:2}
+.versions > li:nth-child(4){--i:3;background:var(--soft-keep)}
 .v-num{font-weight:850;font-size:1.9rem;line-height:1;letter-spacing:-.04em;color:var(--muted)}
-.versions > li:nth-child(3) .v-num{color:var(--ink)}
+.versions > li:last-child .v-num{color:var(--ink)}
 .versions h3{font-size:1.2rem;font-weight:720;line-height:1.25}
 .versions h3 small{display:block;font-size:.88rem;font-weight:500;color:var(--muted);margin-top:.15rem}
 .v-body{display:grid;gap:.75rem}
 .v-body p{color:var(--muted);max-width:36em}
-.versions > li:nth-child(3) .v-body p,.versions > li:nth-child(3) h3 small{color:var(--ink)}
+.versions > li:last-child .v-body p,.versions > li:last-child h3 small{color:var(--ink)}
 .v-body .changed{color:var(--ink)}
 .v-body .changed b{font-weight:700}
 .bottleneck{font-size:.92rem;color:var(--ink)}
@@ -122,7 +123,11 @@ td{color:var(--muted)}
 .bar span{color:var(--muted)}
 .bar i{display:block;height:2.4rem;background:var(--bar);position:relative}
 .bar i b{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;color:var(--ink);white-space:nowrap}
-.bar.after i{width:24%;min-width:7.6rem;background:var(--keep)}
+.bar.after i{background:var(--keep)}
+.phase4-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:1.5rem}
+.phase4-metrics div{border-top:3px solid var(--ink);padding:.65rem 0}
+.phase4-metrics dt{font-size:clamp(1.45rem,2.6vw,2rem);font-weight:820;line-height:1.1}
+.phase4-metrics dd{font-size:.9rem;color:var(--muted);margin-top:.2rem}
 .caveat{margin-top:1rem;color:var(--muted);font-size:.92rem;max-width:34em}
 .observed .lesson p{font-size:clamp(1.08rem,1.5vw,1.2rem);line-height:1.6;max-width:34em}
 .observed .lesson p + p{margin-top:1rem}
@@ -164,7 +169,7 @@ footer nav{display:flex;gap:1.5rem}
   .stack{display:flex;flex-wrap:wrap;gap:0 1rem}
   .bar{grid-template-columns:1fr;gap:.3rem}
   .artifacts{grid-template-columns:1fr}
-  .bar.after i{width:40%}
+  .phase4-metrics{gap:.5rem}
 }
 </style>
 </head>
@@ -175,7 +180,7 @@ footer nav{display:flex;gap:1.5rem}
 <h1><span>AI-Assisted</span><span class="l2">Development Workflow</span></h1>
 <div>
 <p class="lede">Coding agents made individual tasks faster, but I was still relaying prompts, recovering context, and watching for scope drift. I wanted a workflow I could reuse across projects: agents handle routine work without me sitting in front of them, while I keep control over scope, evidence, and release decisions.</p>
-<p class="lede">I designed a workflow where Claude Code and Codex hand off work through shared task state, verify the exact version under review, and stop when a decision needs my approval. BenchmarkFramework was the first project where I tried it.</p>
+<p class="lede">I designed a workflow where Claude Code and Codex exchange shared task state, verify the exact candidate, and surface decisions that need my approval. BenchmarkFramework is the first project where I refined it through repeated delivery and retrospectives.</p>
 </div>
 <ul class="stack" aria-label="Tools and building blocks">
 <li>Claude Code</li><li>Codex</li><li>Orchestrator agent</li><li>Reusable skills</li><li>Native schedules</li><li>Shared handoff and lock</li>
@@ -185,7 +190,7 @@ footer nav{display:flex;gap:1.5rem}
 <section class="run" aria-labelledby="run">
 <div>
 <h2 id="run">How it runs now</h2>
-<p class="intro">Codex and Claude Code each wake on their own native schedule and pass work through a shared handoff in the same checkout. An orchestrator sets up the schedules and instructions, then only watches for meaningful progress or blockers. I step in at decision gates.</p>
+<p class="intro">Codex and Claude Code each wake on their own native schedule and pass work through a shared handoff in the same checkout. An orchestrator sets up schedules and instructions, then watches for meaningful progress or blockers. I approve requirements, high-risk decisions, test scope, and final acceptance; agents handle verification and routine revisions.</p>
 <ul class="relay now" aria-label="Current handoff path">
 <li>Claude Code</li><li class="arrow" aria-hidden="true">⇄</li><li class="file">Shared handoff</li><li class="arrow" aria-hidden="true">⇄</li><li>Codex</li><li class="arrow" aria-hidden="true">→</li><li class="me">Me, at decision gates</li>
 </ul>
@@ -214,7 +219,7 @@ footer nav{display:flex;gap:1.5rem}
 <div><dt>Review and closure records</dt><dd>Tie decisions and test results to the reviewed version and preserve the local commit for each completed task.</dd></div>
 </dl>
 <ul class="rules">
-<li><strong>Approval expires</strong>If a file changes after review, the old approval doesn’t carry over.</li>
+<li><strong>Review binds to a version</strong>A changed candidate needs fresh independent review. A previously authorized verification scope may still apply to the new revision.</li>
 <li><strong>Three rounds, then me</strong>Fix-and-review cycles are capped at three. A remaining blocker stops dependent work and comes to me.</li>
 <li><strong>Nothing silently dropped</strong>Non-blocking findings are recorded, without holding up unrelated work. Each pass ends in one scoped local commit.</li>
 </ul>
@@ -231,11 +236,11 @@ footer nav{display:flex;gap:1.5rem}
 <tr><th scope="row">Test-case draft</th><td>Codex with the test-case skill</td><td>Claude</td><td><span class="gate">My approval</span>, then publication to the catalog</td></tr>
 <tr><th scope="row">Task breakdown</th><td>Codex</td><td>Claude</td><td>Independent pass with no blocker</td></tr>
 <tr><th scope="row">Implementation</th><td>Claude Code</td><td>Codex</td><td>Pass and one local commit per completed task</td></tr>
-<tr><th scope="row">Completion</th><td>Agents assemble and cross-check the evidence</td><td>Me</td><td><span class="gate">My explicit final acceptance</span></td></tr>
+<tr><th scope="row">Completion</th><td>Codex assembles the evidence and retrospective</td><td>Claude</td><td><span class="gate">My explicit final acceptance</span></td></tr>
 </tbody>
 </table>
 </div>
-<p class="table-note">The pattern is reusable. BenchmarkFramework’s case IDs, local operating environment, and permission constraints are not assumptions for other projects.</p>
+<p class="table-note">Project goals, non-goals, architecture, and delegation boundaries also require human approval. Design reports lead with significant decisions and risks; test reports lead with coverage and high-risk cases. Full documents remain available. Technical delivery complete and human accepted are separate states.</p>
 </section>
 
 <section class="observed" aria-labelledby="observed">
@@ -256,7 +261,7 @@ footer nav{display:flex;gap:1.5rem}
 
 <section aria-labelledby="versions">
 <h2 id="versions">How I got here</h2>
-<p class="intro">Three versions across BenchmarkFramework Phases 1–3, each built on what went wrong in the last. The strips show who carries work from one step to the next. Yellow is me.</p>
+<p class="intro">Four versions across BenchmarkFramework Phases 1–4, each built on what went wrong in the last. The strips show who carries work from one step to the next. Yellow is me.</p>
 <ol class="versions">
 <li>
 <span class="v-num">V0</span>
@@ -290,23 +295,48 @@ footer nav{display:flex;gap:1.5rem}
 <ul class="relay" aria-label="V2 handoff path">
 <li>Claude Code</li><li class="arrow" aria-hidden="true">⇄</li><li class="file">Shared handoff</li><li class="arrow" aria-hidden="true">⇄</li><li>Codex</li><li class="arrow" aria-hidden="true">→</li><li class="me">Me, at decision gates</li>
 </ul>
-<p class="bottleneck">Bottleneck now: <b>my review time</b></p>
-<p>The system described above. The orchestrator stopped being the messenger: it sets up schedules and instructions, and the shared handoff decides who is allowed to act.</p>
+<p class="bottleneck">Bottleneck: <b>my review time</b></p>
+<p>The orchestrator stopped being the messenger: it sets up schedules and instructions, and the shared handoff decides who is allowed to act.</p>
+<p class="changed"><b>What I changed:</b> kept human approval for the decisions that matter, while agents prepare and independently review evidence before asking me to decide.</p>
+</div>
+</li>
+<li>
+<span class="v-num">V3</span>
+<h3>Risk-based review and continuous improvement<small>BenchmarkFramework Phase 4</small></h3>
+<div class="v-body">
+<ul class="relay" aria-label="V3 handoff path">
+<li>Agents draft</li><li class="arrow" aria-hidden="true">⇄</li><li class="file">Reviewed evidence</li><li class="arrow" aria-hidden="true">→</li><li class="me">Me, key decisions</li><li class="arrow" aria-hidden="true">→</li><li>Agents verify</li>
+</ul>
+<p class="bottleneck">Bottleneck: <b>avoidable interruptions and verification gaps</b></p>
+<p>I used structured review packets, agreed verification boundaries, and separate technical and human acceptance criteria. Agents independently verified routine work instead of asking me to repeat checks. The retrospective then surfaced avoidable recovery delays, repeated edge-case errors, and gaps in test evidence.</p>
+<p class="changed"><b>What I changed:</b> reviewed the delivery evidence with both agents and approved targeted changes to the shared workflow and skills. Those changes are recorded below; their impact will be measured in later deliveries.</p>
 </div>
 </li>
 </ol>
 <p class="relay-key"><span>I carry the work</span><span class="k-file">Shared state the agents read and write</span></p>
 </section>
 
+<section aria-labelledby="phase4">
+<h2 id="phase4">What Phase 4 taught me</h2>
+<p class="intro">The first delivery using risk-based review packets completed six tasks and reached human acceptance within its agreed local scope. Independent review still mattered: initial passes at running tests did not guarantee that the implementation or the test evidence was correct.</p>
+<dl class="phase4-metrics" aria-label="Phase 4 delivery records"><div><dt>6</dt><dd>Tasks delivered</dd></div><div><dt>16</dt><dd>Independent review rounds, including initial reviews</dd></div><div><dt>10</dt><dd>Fix rounds</dd></div></dl>
+<div class="observed">
+<div class="lesson"><h3>Human intervention</h3><p>The recorded minimum was 7 necessary interventions in Phase 4 versus 14 in the Phase 3 sample. The scopes and records differ; these are lower bounds, not a measured reduction in human effort. Active human review time was not captured.</p></div>
+<div class="lesson"><h3>Recovery exposed a gap</h3><p>After a permission blocker was cleared, both schedules remained paused. About 46 minutes elapsed before the next agent claimed the task. The handoff was ready, but the workflow was not actually running.</p></div>
+</div>
+</section>
+
 <section aria-labelledby="next">
-<h2 id="next">Next: review what matters, not every line</h2>
-<p class="intro">V2 cut the need for live oversight, but design documents, test cases, and acceptance reports still take time to review. I want to change the default review depth before changing which decisions a human owns.</p>
-<p class="proposal-tag">Proposal, not yet verified</p>
+<h2 id="next">The next refinement: make verification and recovery dependable</h2>
+<p class="intro">I approved five changes to the workflow and reusable skills after reviewing the Phase 4 retrospective. They strengthen the existing process without adding new routine human gates. Their impact on later delivery has yet to be measured.</p>
+<p class="proposal-tag">Adopted rules · impact to be validated</p>
 <ul class="next">
-<li><h3>Keep the decision gates</h3><p>I still approve the design, test scope, and final acceptance. Scope expansion, permissions, real data, or deployment still need explicit approval.</p></li>
-<li><h3>Lead with a one-page review packet</h3><p>What changed, what’s out of scope, which decisions are new or high risk, which checks didn’t run, and exactly what I’m approving. Full cases and reports stay available for spot checks.</p></li>
-<li><h3>Let low-risk, reversible work flow</h3><p>Once the contract is agreed, agents handle routine revisions and follow-on tasks without calling me back for each transition.</p></li>
-<li><h3>Measure the trade-off</h3><p>Track my active review minutes, time spent waiting at human gates, and rework after acceptance caused by missed issues. Less reading only counts if important issues still surface.</p></li>
+<li><h3>1. Verify recovery, not just configuration</h3><p>The orchestrator marks a cleared blocker as pending recovery, validates the original schedules and version, restores both schedules, and confirms the receiving agent actually claims the task.</p></li>
+<li><h3>2. Clarify behavior and permissions up front</h3><p>Define missing, malformed, and unreadable inputs in design. During task breakdown, consolidate bounded verification permissions across authorized fix rounds instead of repeatedly asking for the same action.</p></li>
+<li><h3>3. Check cross-field invariants</h3><p>Validate relationships between values and material edge cases, not only each field in isolation. Agents resolve technical uncertainty together against the approved contract; material requirement decisions come to me.</p></li>
+<li><h3>4. Make tests detect the intended failure</h3><p>Use a valid baseline, change one condition, observe before the action, and check meaningful counterexamples for high-risk cases. A passing test is useful only if it can detect the defect.</p></li>
+<li><h3>5. Verify the evidence itself</h3><p>One check produced two matching empty file-hash lists instead of the four expected files. The rerun verified all four. The new rule checks expected counts, paths and hashes, and records handoff, approval and claim times where available.</p></li>
+<li><h3>Measure what changes</h3><p>Compare avoidable interruptions, waiting for decisions versus schedules, and repeated review findings on comparable deliveries. Do not infer active review time from elapsed timestamps. Human approval remains necessary for changes to shared skills.</p></li>
 </ul>
 <p class="closing">The goal isn’t to remove people from the workflow. It’s to make human involvement deliberate: <mark>set direction, resolve real trade-offs, and verify outcomes</mark> without becoming the transport layer between agents.</p>
 </section>
